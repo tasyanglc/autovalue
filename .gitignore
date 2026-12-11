@@ -1,0 +1,15 @@
+# Python runtime files
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local vehicle listings contain seller contact and location details
+backend/data/*.csv
+!backend/data/.gitkeep
+
+# Installed dependencies and generated frontend build
+frontend/node_modules/
+frontend/dist/
+
+# Workspace-specific modernization hooks
+.github/modernize/
