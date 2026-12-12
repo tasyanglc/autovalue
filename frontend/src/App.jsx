@@ -408,24 +408,24 @@ export default function App() {
               <ChartCard title="Proyeksi depresiasi berdasarkan usia" subtitle="Estimasi harga menurut usia kendaraan">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={simulation?.simulation_curves.age_depreciation ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="#edf0f4" vertical={false} />
+                    <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                     <XAxis dataKey="age" interval={1} tickLine={false} axisLine={false} />
                     <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
                     <Tooltip formatter={(value) => [money(value), "Estimasi harga"]} labelFormatter={(value) => `Usia kendaraan: ${value} tahun`} />
-                    <Line type="monotone" dataKey="predicted_price" stroke="#2563eb" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
-                    {simulation && <ReferenceDot x={metadata.reference_year - form.year} y={simulation.valuation.estimated_price} r={5} fill="#2563eb" stroke="#fff" />}
+                    <Line type="monotone" dataKey="predicted_price" stroke="var(--color-primary)" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
+                    {simulation && <ReferenceDot x={metadata.reference_year - form.year} y={simulation.valuation.estimated_price} r={5} fill="var(--color-primary)" stroke="var(--color-surface)" />}
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
               <ChartCard title="Sensitivitas terhadap jarak tempuh" subtitle="Estimasi harga menurut jarak tempuh (mil)">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={simulation?.simulation_curves.odometer_sensitivity ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="#edf0f4" vertical={false} />
+                    <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                     <XAxis dataKey="odometer" tickFormatter={(value) => number(value)} tickLine={false} axisLine={false} />
                     <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
                     <Tooltip formatter={(value) => [money(value), "Estimasi harga"]} labelFormatter={(value) => `Jarak tempuh: ${number(value)} mil`} />
-                    <Line type="monotone" dataKey="predicted_price" stroke="#0f766e" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
-                    {simulation && <ReferenceDot x={form.odometer} y={estimate} r={5} fill="#0f766e" stroke="#fff" />}
+                    <Line type="monotone" dataKey="predicted_price" stroke="var(--color-chart-secondary)" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
+                    {simulation && <ReferenceDot x={form.odometer} y={estimate} r={5} fill="var(--color-chart-secondary)" stroke="var(--color-surface)" />}
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -461,37 +461,37 @@ export default function App() {
             <ChartCard title="Distribusi harga menurut kondisi" subtitle="Median harga dan jumlah iklan">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={market?.condition_distribution ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#edf0f4" vertical={false} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                   <XAxis dataKey="name" tickFormatter={(value) => optionLabel("condition", value)} tickLine={false} axisLine={false} />
                   <YAxis yAxisId="price" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
                   <YAxis yAxisId="listings" orientation="right" hide />
                   <Tooltip formatter={(value, name) => [name === "median_price" ? money(value) : number(value), name === "median_price" ? "Median harga" : "Jumlah iklan"]} />
-                  <Bar yAxisId="price" dataKey="median_price" fill="#2563eb" radius={[5, 5, 0, 0]} />
-                  <Line yAxisId="listings" dataKey="listings" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                  <Bar yAxisId="price" dataKey="median_price" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                  <Line yAxisId="listings" dataKey="listings" stroke="var(--color-chart-positive)" strokeWidth={2} dot={{ r: 3 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </ChartCard>
             <ChartCard title="Harga menurut tipe bodi" subtitle="Median harga pasar untuk setiap segmen">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={market?.body_type_distribution ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 4, left: 12 }}>
-                  <CartesianGrid stroke="#edf0f4" horizontal={false} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" horizontal={false} />
                   <XAxis type="number" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="name" tickFormatter={(value) => optionLabel("type", value)} tickLine={false} axisLine={false} width={76} />
                   <Tooltip formatter={(value) => [money(value), "Median harga"]} />
-                  <Bar dataKey="median_price" fill="#0f766e" radius={[0, 5, 5, 0]} />
+                  <Bar dataKey="median_price" fill="var(--color-chart-secondary)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
             <ChartCard title="10 Merek Teratas" subtitle="Jumlah iklan dan rata-rata harga">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={market?.top_manufacturers ?? []} margin={{ top: 8, right: 10, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#edf0f4" vertical={false} />
+                  <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                   <XAxis dataKey="manufacturer" tickFormatter={(value) => optionLabel("manufacturer", value)} tickLine={false} axisLine={false} interval={0} angle={-20} textAnchor="end" height={45} />
                   <YAxis yAxisId="volume" tickFormatter={(value) => `${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={48} />
                   <YAxis yAxisId="price" orientation="right" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
                   <Tooltip formatter={(value, name) => [name === "average_price" ? money(value) : number(value), name === "average_price" ? "Rata-rata harga" : "Jumlah iklan"]} />
-                  <Bar yAxisId="volume" dataKey="listings" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
-                  <Line yAxisId="price" dataKey="average_price" stroke="#2563eb" strokeWidth={3} dot={{ r: 3 }} />
+                  <Bar yAxisId="volume" dataKey="listings" fill="var(--color-chart-neutral)" radius={[4, 4, 0, 0]} />
+                  <Line yAxisId="price" dataKey="average_price" stroke="var(--color-primary)" strokeWidth={3} dot={{ r: 3 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </ChartCard>
