@@ -33,13 +33,18 @@ class SimulationRequest(BaseModel):
     delivery_available: int = Field(0, ge=0, le=1)
     odometer_broken: int = Field(0, ge=0, le=1)
     odometer_rolled_over: int = Field(0, ge=0, le=1)
+    title: str = Field("", description="Judul iklan kendaraan (opsional, untuk TF-IDF regresi v2).")
 
 
 @router.get("/health", summary="Status layanan dan model")
-def health() -> dict[str, str]:
+def health() -> dict[str, Any]:
     try:
-        processor.get_model_info()
-        return {"status": "ready"}
+        info = processor.get_model_info()
+        return {
+            "status": "ready",
+            "regression_model": info.get("model_name"),
+            "classification_model": info["classification"]["model_name"] if info.get("classification") else None,
+        }
     except processor.ModelNotAvailableError as error:
         return {"status": "model_not_available", "detail": str(error)}
 

@@ -1,8 +1,9 @@
-"""Inference and dataset aggregation for the used-car valuation API."""
+"""Inference and dataset aggregation for the used-car valuation & classification API."""
 
 from collections.abc import Mapping
 from datetime import datetime, timezone
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import Any
 
@@ -12,14 +13,20 @@ import pandas as pd
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-MODEL_PATH = BACKEND_DIR / "models" / "model_regresi.pkl"
-DATA_PATH = BACKEND_DIR / "data" / "vehicles.csv"
+REGRESSION_MODEL_PATH = BACKEND_DIR / "models" / "model_regresi_v2.pkl"
+LEGACY_REGRESSION_MODEL_PATH = BACKEND_DIR / "models" / "model_regresi.pkl"
+CLASSIFICATION_MODEL_PATH = BACKEND_DIR / "models" / "model_klasifikasi.pkl"
+LEGACY_CLASSIFICATION_MODEL_PATH = BACKEND_DIR / "models" / "model.pkl"
+DEFAULT_DATA_PATH = BACKEND_DIR / "data" / "vehicles.csv"
+FALLBACK_DATA_PATH = Path(r"C:\Users\muham\Downloads\Datsci Learning\vehicles.csv")
+LISTINGS_CACHE_PATH = BACKEND_DIR / "data" / "listings_clean.pkl"
+
 REFERENCE_YEAR = datetime.now(timezone.utc).year
 DATA_COLUMNS = [
     "price", "year", "VIN", "manufacturer", "model", "condition", "cylinders",
     "fuel", "odometer", "title_status", "transmission", "drive", "type",
     "paint_color", "seller_type", "image_count", "delivery_available",
-    "odometer_broken", "odometer_rolled_over", "state", "lat", "long",
+    "odometer_broken", "odometer_rolled_over", "state", "lat", "long", "title",
 ]
 CATEGORICAL_COLUMNS = [
     "manufacturer", "model", "condition", "cylinders", "fuel", "title_status",
@@ -29,39 +36,69 @@ SIMULATION_FEATURES = [
     "manufacturer", "model", "car_age", "odometer", "condition", "cylinders",
     "fuel", "title_status", "transmission", "drive", "type", "paint_color",
     "seller_type", "image_count", "delivery_available", "odometer_broken",
-    "odometer_rolled_over",
+    "odometer_rolled_over", "title",
 ]
 
 
 class ModelNotAvailableError(RuntimeError):
-    """Raised when the trained notebook artifact has not been deployed."""
+    """Raised when a trained notebook artifact has not been deployed."""
 
 
-@lru_cache(maxsize=1)
-def _load_bundle() -> dict[str, Any]:
-    if not MODEL_PATH.exists():
-        raise ModelNotAvailableError(
-            "Model belum tersedia. Jalankan `python scripts/train_model.py` "
-            "dari folder backend untuk membuat backend/models/model_regresi.pkl."
-        )
+def _resolve_data_path() -> Path:
+    env_path = os.environ.get("VEHICLES_DATA_PATH")
+    if env_path and Path(env_path).exists():
+        return Path(env_path)
+    if DEFAULT_DATA_PATH.exists():
+        return DEFAULT_DATA_PATH
+    if FALLBACK_DATA_PATH.exists():
+        return FALLBACK_DATA_PATH
+    raise FileNotFoundError(f"Dataset tidak ditemukan: {DEFAULT_DATA_PATH}")
 
-    bundle = joblib.load(MODEL_PATH)
+
+def _validate_bundle(bundle: dict[str, Any], path: Path) -> dict[str, Any]:
     required_keys = {"pipeline", "columns", "num_cols", "medians", "options"}
     missing = required_keys.difference(bundle)
     if missing:
         raise ModelNotAvailableError(
-            f"Artefak model tidak sesuai format notebook. Kunci yang hilang: "
-            f"{', '.join(sorted(missing))}."
+            f"Artefak model {path.name} tidak sesuai format notebook. "
+            f"Kunci yang hilang: {', '.join(sorted(missing))}."
         )
     return bundle
 
 
 @lru_cache(maxsize=1)
-def _load_listings() -> pd.DataFrame:
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(f"Dataset tidak ditemukan: {DATA_PATH}")
+def _load_bundle() -> dict[str, Any]:
+    path = REGRESSION_MODEL_PATH if REGRESSION_MODEL_PATH.exists() else LEGACY_REGRESSION_MODEL_PATH
+    if not path.exists():
+        raise ModelNotAvailableError(
+            "Model regresi belum tersedia. Jalankan `python scripts/train_model.py` "
+            "dari folder backend untuk membuat backend/models/model_regresi_v2.pkl."
+        )
+    return _validate_bundle(joblib.load(path), path)
 
-    df = pd.read_csv(DATA_PATH, usecols=DATA_COLUMNS, low_memory=False)
+
+@lru_cache(maxsize=1)
+def _load_classification_bundle() -> dict[str, Any]:
+    path = (
+        CLASSIFICATION_MODEL_PATH
+        if CLASSIFICATION_MODEL_PATH.exists()
+        else LEGACY_CLASSIFICATION_MODEL_PATH
+    )
+    if not path.exists():
+        raise ModelNotAvailableError(
+            "Model klasifikasi belum tersedia. Jalankan `python scripts/train_model.py` "
+            "dari folder backend untuk membuat backend/models/model_klasifikasi.pkl."
+        )
+    return _validate_bundle(joblib.load(path), path)
+
+
+@lru_cache(maxsize=1)
+def _load_listings() -> pd.DataFrame:
+    if LISTINGS_CACHE_PATH.exists():
+        return pd.read_pickle(LISTINGS_CACHE_PATH)
+
+    data_path = _resolve_data_path()
+    df = pd.read_csv(data_path, usecols=DATA_COLUMNS, low_memory=False)
     for column in ["price", "year", "odometer", "image_count", "lat", "long"]:
         df[column] = pd.to_numeric(df[column], errors="coerce")
 
@@ -70,6 +107,8 @@ def _load_listings() -> pd.DataFrame:
 
     for column in CATEGORICAL_COLUMNS:
         df[column] = df[column].fillna("unknown").astype(str).str.strip()
+
+    df["title"] = df["title"].fillna("unknown").astype(str).str.lower()
 
     df = df.loc[
         df["price"].between(500, 200_000)
@@ -83,7 +122,13 @@ def _load_listings() -> pd.DataFrame:
         subset=["manufacturer", "model", "car_age", "odometer", "price", "state"],
         keep="last",
     )
-    return df.reset_index(drop=True)
+    cleaned = df.reset_index(drop=True)
+    try:
+        LISTINGS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        cleaned.to_pickle(LISTINGS_CACHE_PATH)
+    except OSError:
+        pass
+    return cleaned
 
 
 def _default_row(bundle: dict[str, Any]) -> dict[str, Any]:
@@ -94,21 +139,35 @@ def _default_row(bundle: dict[str, Any]) -> dict[str, Any]:
     return {
         column: medians.get(column, 0)
         if column in numeric
-        else (options.get(column) or ["unknown"])[0]
+        else ("" if column == "title" else (options.get(column) or ["unknown"])[0])
         for column in bundle["columns"]
     }
 
 
 def get_model_info() -> dict[str, Any]:
-    """Return fields and choices needed by a prediction form."""
-    bundle = _load_bundle()
-    return {
-        "model_name": bundle.get("nama_model", "Regresi harga mobil"),
-        "mae_test": bundle.get("mae"),
-        "numeric_features": bundle["num_cols"],
-        "categorical_options": bundle["options"],
-        "required_features": bundle["columns"],
+    """Return fields, choices, and metrics for both regression and classification models."""
+    reg_bundle = _load_bundle()
+    info: dict[str, Any] = {
+        "model_name": reg_bundle.get("nama_model", "Regresi harga mobil"),
+        "mae_test": reg_bundle.get("mae"),
+        "metrics": reg_bundle.get("metrics"),
+        "numeric_features": reg_bundle["num_cols"],
+        "categorical_options": reg_bundle["options"],
+        "required_features": reg_bundle["columns"],
     }
+    try:
+        cls_bundle = _load_classification_bundle()
+        info["classification"] = {
+            "model_name": cls_bundle.get("nama_model", "Klasifikasi harga mobil"),
+            "accuracy_test": cls_bundle.get("accuracy_test"),
+            "f1_test": cls_bundle.get("f1_test"),
+            "q1": cls_bundle.get("q1"),
+            "q2": cls_bundle.get("q2"),
+            "labels": cls_bundle.get("labels", ["murah", "menengah", "mahal"]),
+        }
+    except ModelNotAvailableError:
+        info["classification"] = None
+    return info
 
 
 def get_metadata() -> dict[str, Any]:
@@ -270,9 +329,23 @@ def _resolved_location(comparables: pd.DataFrame, df: pd.DataFrame) -> dict[str,
     }
 
 
+def _enrich_derived_features(row: dict[str, Any], bundle: dict[str, Any]) -> dict[str, Any]:
+    columns = set(bundle["columns"])
+    odometer = float(row.get("odometer") or 0)
+    car_age = float(row.get("car_age") or 0)
+    if "mil_per_tahun" in columns:
+        row["mil_per_tahun"] = odometer / max(car_age, 1.0)
+    if "log_odometer" in columns:
+        row["log_odometer"] = float(np.log1p(max(odometer, 0.0)))
+    if "title" in columns:
+        row["title"] = str(row.get("title") or "").strip().lower()
+    return row
+
+
 def _model_frame(features: Mapping[str, Any], bundle: dict[str, Any]) -> pd.DataFrame:
     row = _default_row(bundle)
     row.update({key: value for key, value in features.items() if value is not None})
+    row = _enrich_derived_features(row, bundle)
     return pd.DataFrame([row], columns=bundle["columns"])
 
 
@@ -281,14 +354,48 @@ def _predict_frame(frame: pd.DataFrame, bundle: dict[str, Any]) -> np.ndarray:
     return np.clip(np.asarray(prediction, dtype=float), 500, 200_000)
 
 
+def _classify_features(features: Mapping[str, Any]) -> dict[str, Any] | None:
+    try:
+        cls_bundle = _load_classification_bundle()
+    except ModelNotAvailableError:
+        return None
+
+    frame = _model_frame(features, cls_bundle)
+    pipeline = cls_bundle["pipeline"]
+    predicted_class = str(pipeline.predict(frame[cls_bundle["columns"]])[0])
+
+    probabilities: dict[str, float] = {}
+    if hasattr(pipeline, "predict_proba"):
+        probs = pipeline.predict_proba(frame[cls_bundle["columns"]])[0]
+        classes = getattr(pipeline, "classes_", cls_bundle.get("labels", ["murah", "menengah", "mahal"]))
+        probabilities = {str(label): round(float(prob), 4) for label, prob in zip(classes, probs)}
+
+    return {
+        "predicted_class": predicted_class,
+        "probabilities": probabilities,
+        "thresholds": {
+            "q1": round(float(cls_bundle["q1"]), 2) if "q1" in cls_bundle else None,
+            "q2": round(float(cls_bundle["q2"]), 2) if "q2" in cls_bundle else None,
+        },
+        "model_name": cls_bundle.get("nama_model", "MLP (Klasifikasi)"),
+        "accuracy_test": cls_bundle.get("accuracy_test"),
+        "f1_test": cls_bundle.get("f1_test"),
+    }
+
+
 def simulate(features: dict[str, Any]) -> dict[str, Any]:
-    """Run valuation, sensitivity curves, and comparable-listing analysis."""
+    """Run regression valuation, classification tier, sensitivity curves, and comparables."""
     bundle = _load_bundle()
     df = _load_listings()
     year = int(features["year"])
+    raw_title = str(features.get("title") or "").strip().lower()
+    if not raw_title:
+        raw_title = f"{year} {features['manufacturer']} {features['model']}".lower()
+
     model_features = {
         **{key: features[key] for key in SIMULATION_FEATURES if key in features},
-        "car_age": REFERENCE_YEAR - year,
+        "car_age": max(REFERENCE_YEAR - year, 0),
+        "title": raw_title,
     }
 
     comparables = df.loc[
@@ -306,6 +413,9 @@ def simulate(features: dict[str, Any]) -> dict[str, Any]:
     model_features.update({key: location[key] for key in ["state", "lat", "long"]})
     estimate = float(_predict_frame(_model_frame(model_features, bundle), bundle)[0])
     mae = max(float(bundle.get("mae") or estimate * 0.1), 0)
+
+    classification = _classify_features(model_features)
+
     age_curve: list[dict[str, Any]] = []
     for age in range(16):
         row_features = {**model_features, "car_age": age}
@@ -326,6 +436,12 @@ def simulate(features: dict[str, Any]) -> dict[str, Any]:
     listings: list[dict[str, Any]] = []
     if len(comparables) >= 5:
         candidates = comparables.dropna(subset=["odometer", "lat", "long"]).copy()
+        if "mil_per_tahun" in bundle["columns"]:
+            candidates["mil_per_tahun"] = candidates["odometer"] / candidates["car_age"].clip(lower=1)
+        if "log_odometer" in bundle["columns"]:
+            candidates["log_odometer"] = np.log1p(candidates["odometer"])
+        if "title" in bundle["columns"]:
+            candidates["title"] = candidates["title"].fillna("unknown").astype(str).str.lower()
         candidate_features = candidates[bundle["columns"]].copy()
         candidate_predictions = _predict_frame(candidate_features, bundle)
         candidates["predicted_price"] = candidate_predictions
@@ -350,7 +466,10 @@ def simulate(features: dict[str, Any]) -> dict[str, Any]:
             },
             "location_basis": location["basis"],
             "comparable_count": location["comparable_count"],
+            "model_name": bundle.get("nama_model", "MLP (Regresi v2)"),
+            "mae_test": round(mae, 2),
         },
+        "classification": classification,
         "simulation_curves": {
             "age_depreciation": age_curve,
             "odometer_sensitivity": odometer_curve,
@@ -364,7 +483,7 @@ def simulate(features: dict[str, Any]) -> dict[str, Any]:
 
 
 def predict(features: dict[str, Any]) -> dict[str, Any]:
-    """Predict a used-car price in USD using the notebook's trained pipeline."""
+    """Predict used-car price (regression) and price tier (classification)."""
     bundle = _load_bundle()
     allowed = set(bundle["columns"])
     unknown = set(features).difference(allowed)
@@ -372,8 +491,12 @@ def predict(features: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"Fitur tidak dikenali: {', '.join(sorted(unknown))}")
 
     value = float(_predict_frame(_model_frame(features, bundle), bundle)[0])
-    return {
+    result: dict[str, Any] = {
         "predicted_price_usd": round(value, 2),
         "model_name": bundle.get("nama_model", "Regresi harga mobil"),
         "mae_test": bundle.get("mae"),
     }
+    classification = _classify_features(features)
+    if classification is not None:
+        result["classification"] = classification
+    return result

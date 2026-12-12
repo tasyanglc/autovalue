@@ -150,6 +150,7 @@ function initialForm(metadata) {
     delivery_available: 0,
     odometer_broken: 0,
     odometer_rolled_over: 0,
+    title: "",
   };
 }
 
@@ -287,6 +288,7 @@ export default function App() {
   }
 
   const estimate = simulation?.valuation?.estimated_price;
+  const classification = simulation?.classification;
   const delta = previousPrice != null && estimate != null ? estimate - previousPrice : null;
   const deal = askingPrice && estimate
     ? Number(askingPrice) <= estimate * 0.9
@@ -329,6 +331,17 @@ export default function App() {
                   <input id="year-slider" name="year" type="range" min={metadata.numeric_ranges.year.min} max={metadata.numeric_ranges.year.max} value={form.year} onChange={updateForm} />
                 </div>
                 <SelectField label="Tipe bodi" name="type" value={form.type} onChange={updateForm} options={metadata.categorical_options.type} />
+                <label className="field full-field">
+                  <span>Judul iklan (opsional, untuk TF-IDF)</span>
+                  <input
+                    className="text-input"
+                    name="title"
+                    type="text"
+                    placeholder={`Contoh: ${form.year} ${form.manufacturer} ${form.model}`}
+                    value={form.title}
+                    onChange={updateForm}
+                  />
+                </label>
               </InputGroup>
               <InputGroup title="Spesifikasi & Pemakaian">
                 <div className="field full-field">
@@ -359,17 +372,30 @@ export default function App() {
 
           <section className="output-canvas" aria-live="polite">
             {simulationError && <div className="notice error-notice">{simulationError}</div>}
-            <div className="valuation-card">
-              <div className="valuation-header">
-                <div><p className="eyebrow">ESTIMASI HARGA WAJAR</p><div className="price-line"><strong className="tabular-nums">{money(estimate)}</strong>{loadingSimulation && <span className="loading-indicator">Memperbarui…</span>}</div></div>
-                {delta != null && <span className={`delta-badge ${delta < 0 ? "negative" : "positive"}`}>{delta < 0 ? "↓" : "↑"} {money(Math.abs(delta))} dibanding estimasi sebelumnya</span>}
+            <div className="dual-prediction-grid">
+              <div className="valuation-card">
+                <div className="valuation-header">
+                  <div>
+                    <p className="eyebrow">REGRESI · ESTIMASI HARGA WAJAR</p>
+                    <div className="price-line"><strong className="tabular-nums">{money(estimate)}</strong>{loadingSimulation && <span className="loading-indicator">Memperbarui…</span>}</div>
+                  </div>
+                  {delta != null && <span className={`delta-badge ${delta < 0 ? "negative" : "positive"}`}>{delta < 0 ? "↓" : "↑"} {money(Math.abs(delta))} dibanding estimasi sebelumnya</span>}
+                </div>
+                <div className="valuation-footer">
+                  <div className="confidence"><span title="Rentang ini dihitung sebagai estimasi ± galat absolut rata-rata pada data uji, bukan interval kepercayaan statistik.">Rentang estimasi harga (acuan galat uji)</span><b className="tabular-nums">{simulation ? `${money(simulation.valuation.confidence_range.min)} — ${money(simulation.valuation.confidence_range.max)}` : "—"}</b></div>
+                  <div className="location-basis"><span className="location-icon">⌖</span><span>{simulation?.valuation.location_basis === "matched_listings"
+                    ? `Dihitung berdasarkan ${number(simulation.valuation.comparable_count)} kendaraan pembanding di AS`
+                    : "Dihitung berdasarkan acuan nasional AS"}</span></div>
+                </div>
+                {simulation?.valuation?.model_name && (
+                  <div className="model-meta-strip">
+                    <span>Model: <b>{simulation.valuation.model_name}</b></span>
+                    {simulation.valuation.mae_test != null && <span>MAE uji: <b>{money(simulation.valuation.mae_test)}</b></span>}
+                  </div>
+                )}
               </div>
-              <div className="valuation-footer">
-                <div className="confidence"><span title="Rentang ini dihitung sebagai estimasi ± galat absolut rata-rata pada data uji, bukan interval kepercayaan statistik.">Rentang estimasi harga (acuan galat uji)</span><b className="tabular-nums">{simulation ? `${money(simulation.valuation.confidence_range.min)} — ${money(simulation.valuation.confidence_range.max)}` : "—"}</b></div>
-                <div className="location-basis"><span className="location-icon">⌖</span><span>{simulation?.valuation.location_basis === "matched_listings"
-                  ? `Dihitung berdasarkan ${number(simulation.valuation.comparable_count)} kendaraan pembanding di AS`
-                  : "Dihitung berdasarkan acuan nasional AS"}</span></div>
-              </div>
+
+              <ClassificationCard classification={classification} loading={loadingSimulation} />
             </div>
 
             <div className="deal-card">
@@ -544,4 +570,66 @@ function StatePriceMap({ states }) {
     </MapContainer>
     <div className="map-legend"><span>Median lebih rendah</span><i /><span>Median lebih tinggi</span></div>
   </div>;
+}
+
+const tierMeta = {
+  murah: { label: "Murah", tone: "cheap", range: (q1) => `≤ ${money(q1 ?? 7500)}` },
+  menengah: { label: "Menengah", tone: "mid", range: (q1, q2) => `${money(q1 ?? 7500)} – ${money(q2 ?? 16233)}` },
+  mahal: { label: "Mahal", tone: "expensive", range: (_q1, q2) => `> ${money(q2 ?? 16233)}` },
+};
+
+function ClassificationCard({ classification, loading }) {
+  const predicted = classification?.predicted_class?.toLowerCase();
+  const meta = predicted ? tierMeta[predicted] ?? { label: predicted, tone: "mid", range: () => "—" } : null;
+  const q1 = classification?.thresholds?.q1;
+  const q2 = classification?.thresholds?.q2;
+  const probabilities = classification?.probabilities ?? {};
+  const orderedLabels = ["murah", "menengah", "mahal"];
+
+  return (
+    <div className="classification-card">
+      <div className="valuation-header">
+        <div>
+          <p className="eyebrow">KLASIFIKASI · KATEGORI HARGA</p>
+          <div className="tier-line">
+            {meta ? (
+              <span className={`tier-badge ${meta.tone}`}>{meta.label}</span>
+            ) : (
+              <span className="tier-empty">—</span>
+            )}
+            {meta && <span className="tier-range">{meta.range(q1, q2)}</span>}
+            {loading && <span className="loading-indicator">Memperbarui…</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="prob-list">
+        {orderedLabels.map((key) => {
+          const prob = probabilities[key];
+          const pct = prob != null ? Math.round(prob * 100) : 0;
+          const itemMeta = tierMeta[key];
+          return (
+            <div key={key} className={`prob-row ${predicted === key ? "is-active" : ""}`}>
+              <div className="prob-label">
+                <span>{itemMeta.label}</span>
+                <b className="tabular-nums">{prob != null ? `${pct}%` : "—"}</b>
+              </div>
+              <div className="prob-track">
+                <div className={`prob-fill ${itemMeta.tone}`} style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {classification?.model_name && (
+        <div className="model-meta-strip">
+          <span>Model: <b>{classification.model_name}</b></span>
+          {classification.accuracy_test != null && (
+            <span>Akurasi uji: <b>{(classification.accuracy_test * 100).toFixed(1)}%</b></span>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
