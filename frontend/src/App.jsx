@@ -544,7 +544,7 @@ function ComparableSection({ recommendations }) {
       <div className="listing-map"><MapContainer center={[39.8283, -98.5795]} zoom={3} scrollWheelZoom={false} zoomControl={false}>
         <ZoomControl zoomInText="+" zoomOutText="−" zoomInTitle="Perbesar peta" zoomOutTitle="Perkecil peta" />
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {points.map((listing, index) => <CircleMarker key={`${listing.state}-${listing.year}-${index}`} center={[listing.lat, listing.long]} radius={7} pathOptions={{ color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.75 }}><Popup>{stateName(listing.state)} · {listing.year}<br />{number(listing.odometer)} mil · {optionLabel("condition", listing.condition)}<br />Harga iklan {money(listing.actual_price)} · Estimasi {money(listing.predicted_price)}</Popup></CircleMarker>)}
+        {points.map((listing, index) => <CircleMarker key={`${listing.state}-${listing.year}-${index}`} center={[listing.lat, listing.long]} radius={7} pathOptions={{ color: "#e52d27", fillColor: "#8e0e00", fillOpacity: 0.8 }}><Popup>{stateName(listing.state)} · {listing.year}<br />{number(listing.odometer)} mil · {optionLabel("condition", listing.condition)}<br />Harga iklan {money(listing.actual_price)} · Estimasi {money(listing.predicted_price)}</Popup></CircleMarker>)}
       </MapContainer></div>
       <div className="table-wrap"><table><thead><tr><th>Negara bagian</th><th>Tahun</th><th>Jarak tempuh</th><th>Harga iklan</th><th>Estimasi model</th><th>Selisih</th></tr></thead><tbody>
         {recommendations.listings.slice(0, 10).map((listing, index) => <tr key={`${listing.state}-${listing.year}-${index}`}><td>{stateName(listing.state)}</td><td>{listing.year}</td><td>{number(listing.odometer)}</td><td>{money(listing.actual_price)}</td><td>{money(listing.predicted_price)}</td><td className={listing.actual_price - listing.predicted_price > 0 ? "price-up" : "price-down"}>{money(listing.actual_price - listing.predicted_price)}</td></tr>)}
@@ -560,7 +560,10 @@ function StatePriceMap({ states }) {
   const max = Math.max(...prices);
   const colorFor = (price) => {
     const ratio = max === min ? 0.5 : (price - min) / (max - min);
-    return `hsl(${215 - ratio * 170} 76% ${88 - ratio * 38}%)`;
+    const darkRed = [142, 14, 0];
+    const brightRed = [229, 45, 39];
+    const channels = darkRed.map((start, index) => Math.round(start + (brightRed[index] - start) * ratio));
+    return `rgb(${channels.join(" ")})`;
   };
   return <div className="state-map">
     <MapContainer center={[39.8283, -98.5795]} zoom={3} scrollWheelZoom={false} zoomControl={false}>

@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--color-text);
   background: var(--color-canvas);
-  --color-text: #0f172a;
-  --color-muted: #64748b;
-  --color-subtle: #94a3b8;
-  --color-border: #e2e8f0;
-  --color-border-subtle: #edf1f5;
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-soft: #eff6ff;
-  --color-surface: #fff;
-  --color-canvas: #f8fafc;
-  --color-chart-grid: #edf0f4;
-  --color-chart-secondary: #0f766e;
-  --color-chart-positive: #10b981;
-  --color-chart-neutral: #cbd5e1;
+  --color-text: #f5eeee;
+  --color-muted: #b7a8a5;
+  --color-subtle: #897a77;
+  --color-border: #3b2927;
+  --color-border-subtle: #2a1c1b;
+  --color-primary: #8e0e00;
+  --color-primary-hover: #e52d27;
+  --color-primary-soft: #351713;
+  --color-accent: #e52d27;
+  --color-surface: #191414;
+  --color-surface-raised: #241a19;
+  --color-canvas: #0f0f0f;
+  --color-chart-grid: #382624;
+  --color-chart-secondary: #e52d27;
+  --color-chart-positive: #e52d27;
+  --color-chart-neutral: #62413d;
   --radius-card: 10px;
   --radius-control: 6px;
-  --shadow-card: 0 1px 2px #0f172a08;
-  --focus-ring: 0 0 0 3px #dbeafe;
+  --shadow-card: 0 8px 24px #02071155;
+  --focus-ring: 0 0 0 3px #e52d2733;
   --control-height: 36px;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -237,6 +240,189 @@ td { padding: 10px 7px; border-bottom: 1px solid var(--color-border-subtle); col
 button:disabled,
 input:disabled,
 select:disabled { cursor: not-allowed; opacity: .6; }
+
+body {
+  background:
+    radial-gradient(ellipse at 82% -20%, #8e0e0044 0, transparent 44%),
+    linear-gradient(135deg, #0f0f0f 0%, #170f0e 52%, #0f0f0f 100%);
+}
+.topbar { border-color: var(--color-border); }
+.brand { color: var(--color-text); font-family: "Manrope", sans-serif; }
+.brand b { color: var(--color-accent); }
+.brand-mark { background: linear-gradient(135deg, #0f0f0f 0%, #8e0e00 55%, #e52d27 100%); }
+.tabs button.active { background: var(--color-primary); color: #fff; }
+.tabs button:not(.active):hover { background: var(--color-surface-raised); }
+.control-panel, .valuation-card, .deal-card, .chart-card, .metric-card, .comparables,
+.classification-card, .market-filters { background-color: var(--color-surface); }
+.panel-title h1, .market-heading h1, .input-group h2, .chart-heading h2,
+.deal-card h2, .section-heading h2 { font-family: "Manrope", sans-serif; color: var(--color-text); }
+.eyebrow, .topbar-meta { color: var(--color-muted); }
+.icon-reset, .quick-actions button, .text-input, .field select,
+.field input[type="number"], .number-with-unit input, .year-range input,
+.asking-input {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+.icon-reset { color: var(--color-muted); }
+.quick-actions button { color: var(--color-muted); }
+.quick-actions button:last-child {
+  border-color: #8e0e0077;
+  background: var(--color-primary-soft);
+  color: var(--color-accent);
+}
+.field, .field-heading label, .toggle-field, .location-basis { color: var(--color-muted); }
+.input-group, .advanced-parameters { border-color: var(--color-border-subtle); }
+.advanced-parameters summary { color: var(--color-text); }
+.advanced-parameters summary span, .number-with-unit { color: var(--color-muted); }
+.field input[type="range"] { accent-color: var(--color-accent); }
+.text-input:focus, .field select:focus, .field input:focus,
+.asking-input:focus-within { border-color: var(--color-accent); }
+.toggle-field i { background: #394a62; }
+.toggle-field input:checked + i { background: var(--color-primary); }
+.valuation-card { background: linear-gradient(115deg, #191414 42%, #351713 100%); }
+.classification-card { background: linear-gradient(115deg, #191414 42%, #351713 100%); }
+.valuation-header .eyebrow, .market-heading .eyebrow, .location-icon { color: var(--color-accent); }
+.price-line strong, .confidence b, .asking-input input,
+.metric-card strong, .model-meta-strip b { color: var(--color-text); }
+.valuation-footer, .model-meta-strip, .footer { border-color: var(--color-border); }
+.loading-indicator, .confidence, .chart-heading p,
+.section-heading > span, .deal-result small, .map-legend { color: var(--color-muted); }
+.delta-badge.positive { color: #5eead4; background: #0d3a3b; }
+.delta-badge.negative { color: #fda4af; background: #451f32; }
+.deal-result.good b { color: #5eead4; }
+.deal-result.fair b { color: var(--color-accent); }
+.deal-result.bad b { color: #fda4af; }
+.text-input::placeholder, input::placeholder { color: var(--color-subtle); }
+.chart-body .recharts-text { fill: var(--color-muted); }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--color-border); }
+.recharts-default-tooltip {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised) !important;
+  color: var(--color-text) !important;
+}
+.table-wrap th { background: var(--color-surface-raised); color: var(--color-muted); }
+.table-wrap td { border-color: var(--color-border-subtle); color: var(--color-text); }
+.dataset-badge { border-color: var(--color-border); background: var(--color-surface-raised); }
+.metric-card p, .metric-card span, .chart-menu, .empty-chart,
+.market-loading, .tier-range, .prob-label { color: var(--color-muted); }
+.map-legend i { background: linear-gradient(90deg, var(--color-primary), var(--color-accent)); }
+.notice { border-color: #8e0e0077; background: #351713; color: #ffd1cc; }
+.error-notice { border-color: #7f2942; background: #351c2b; color: #fda4af; }
+.tier-badge.cheap { background: #12392e; color: #6ee7b7; }
+.tier-badge.mid { background: #351713; color: #ffaaa3; }
+.tier-badge.expensive { background: #461b18; color: #ffaaa3; }
+.tier-empty { color: var(--color-subtle); }
+.prob-row.is-active .prob-label { color: var(--color-text); }
+.prob-track { background: #26364d; }
+.prob-fill.cheap { background: #2dd4bf; }
+.prob-fill.mid { background: var(--color-primary-hover); }
+.prob-fill.expensive { background: var(--color-accent); }
+.tabs button:focus-visible, .icon-reset:focus-visible,
+.quick-actions button:focus-visible, .text-input:focus-visible,
+.field input:focus-visible, .field select:focus-visible,
+.year-range input:focus-visible, .asking-input:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+.toggle-field input:focus-visible + i { box-shadow: var(--focus-ring); }
+.footer { color: var(--color-subtle); }
+h1, h2, h3, .price-line strong, .metric-card strong, .tier-badge {
+  font-family: "Manrope", sans-serif;
+}
+
+:root {
+  --gradient-surface: linear-gradient(135deg, #191414 0%, #281513 58%, #351713 100%);
+  --gradient-control: linear-gradient(120deg, #171313 0%, #2b1513 62%, #3b1814 100%);
+  --gradient-accent: linear-gradient(120deg, #8e0e00 0%, #b91c12 52%, #e52d27 100%);
+  --gradient-accent-soft: linear-gradient(120deg, #281311 0%, #401713 58%, #54201b 100%);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 88% 0%, #e52d2733 0, transparent 30%),
+    linear-gradient(135deg, #0f0f0f 0%, #8e0e00 55%, #e52d27 100%);
+  background-attachment: fixed;
+}
+.topbar, .market-label, .control-panel, .valuation-card, .deal-card,
+.chart-card, .metric-card, .comparables, .classification-card, .market-filters,
+.dataset-badge, .listing-map, .state-map {
+  background: var(--gradient-surface);
+}
+.valuation-card, .classification-card {
+  background: linear-gradient(120deg, #191414 0%, #351713 58%, #54201b 100%);
+}
+.text-input, .field select, .field input[type="number"], .number-with-unit input,
+.year-range input, .asking-input, .icon-reset, .quick-actions button:not(:last-child) {
+  background: var(--gradient-control);
+}
+.brand-mark, .tabs button.active, .quick-actions button:last-child,
+.prob-fill.mid, .prob-fill.expensive {
+  background: var(--gradient-accent);
+}
+.tabs button:not(.active):hover, .icon-reset:hover,
+.quick-actions button:hover, .dataset-badge {
+  background: var(--gradient-accent-soft);
+}
+.notice, .tier-badge.mid, .tier-badge.expensive {
+  background: var(--gradient-accent-soft);
+}
+.error-notice {
+  background: linear-gradient(120deg, #351713 0%, #54201b 100%);
+}
+.table-wrap th, .table-wrap td {
+  background: var(--gradient-control);
+}
+.recharts-default-tooltip {
+  background: var(--gradient-surface) !important;
+}
+.prob-track {
+  background: linear-gradient(90deg, #241817 0%, #49201b 100%);
+}
+.prob-fill.cheap {
+  background: linear-gradient(90deg, #146b4d 0%, #2dd4bf 100%);
+}
+.toggle-field i {
+  background: linear-gradient(90deg, #30201f 0%, #62413d 100%);
+}
+.toggle-field input:checked + i {
+  background: var(--gradient-accent);
+}
+.market-filters .text-input, .market-filters .field select {
+  background: var(--gradient-control);
+}
+
+.brand { font-size: 20px; }
+.topbar-meta, .quick-actions button, .field, .toggle-field, .loading-indicator,
+.confidence, .location-basis, .deal-result, .section-heading > span,
+.metric-card p, .metric-card span, .map-legend, .model-meta-strip, .footer {
+  font-size: 12px;
+}
+.topbar-meta { font-size: 11px; }
+.tabs button, .input-group h2, .advanced-parameters summary,
+.text-input, .field select, .field input[type="number"], .year-range input,
+.asking-input input, .notice { font-size: 13px; }
+.eyebrow, .range-labels, .chart-heading p, .chart-body .recharts-text,
+.table-wrap, .deal-result small, .dataset-badge, th {
+  font-size: 11px;
+}
+.chart-heading h2 { font-size: 14px; }
+.section-heading h2 { font-size: 16px; }
+.panel-title h1, .market-heading h1 { font-size: 22px; }
+.price-line strong { font-size: clamp(31px, 3.3vw, 44px); }
+.metric-card strong { font-size: clamp(21px, 2.1vw, 28px); }
+th { font-size: 10px; }
+
+@media (max-width: 760px) {
+  .topbar-meta { font-size: 0; }
+  .topbar-meta .market-label { font-size: 10px; }
+  .tabs button { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .market-heading h1 { font-size: 21px; }
+  .metric-card strong { font-size: 20px; }
+}
 @media (max-width: 1050px) {
   .dual-prediction-grid { grid-template-columns: 1fr; }
 }

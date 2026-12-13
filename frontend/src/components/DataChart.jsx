@@ -28,7 +28,7 @@ export default function DataChart({ data }) {
           <Line
             type="monotone"
             dataKey="value"
-            stroke="#2563eb"
+            stroke="#e52d27"
             strokeWidth={2}
           />
         </LineChart>
