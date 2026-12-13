@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routes import router
 
-app = FastAPI(title="AutoValuate AI API", description="API valuasi kendaraan bekas dan analisis pasar.")
+app = FastAPI(title="AutoValue API", description="Used-car valuation and market intelligence API.")
 
 # Izinkan akses dari Next.js frontend
 app.add_middleware(

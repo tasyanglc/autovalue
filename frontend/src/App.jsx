@@ -21,7 +21,7 @@ const money = (value) => value == null
   : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 const number = (value) => value == null
   ? "—"
-  : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);
+  : new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
 const stateName = (value) => value ? value.toUpperCase() : "—";
 
 const manufacturerNames = {
@@ -38,65 +38,65 @@ const manufacturerNames = {
 
 const optionTranslations = {
   condition: {
-    excellent: "Sangat baik",
-    fair: "Cukup",
-    good: "Baik",
-    "like new": "Seperti baru",
-    new: "Baru",
-    salvage: "Rusak berat",
-    unknown: "Tidak diketahui",
+    excellent: "Excellent",
+    fair: "Fair",
+    good: "Good",
+    "like new": "Like New",
+    new: "New",
+    salvage: "Salvage",
+    unknown: "Not Specified",
   },
   cylinders: {
-    "3 cylinders": "3 silinder",
-    "4 cylinders": "4 silinder",
-    "5 cylinders": "5 silinder",
-    "6 cylinders": "6 silinder",
-    "8 cylinders": "8 silinder",
-    "10 cylinders": "10 silinder",
-    "12 cylinders": "12 silinder",
-    other: "Lainnya",
+    "3 cylinders": "3 Cylinders",
+    "4 cylinders": "4 Cylinders",
+    "5 cylinders": "5 Cylinders",
+    "6 cylinders": "6 Cylinders",
+    "8 cylinders": "8 Cylinders",
+    "10 cylinders": "10 Cylinders",
+    "12 cylinders": "12 Cylinders",
+    other: "Other",
   },
-  fuel: { gas: "Bensin", diesel: "Diesel", hybrid: "Hibrida", electric: "Listrik", other: "Lainnya" },
+  fuel: { gas: "Gas", diesel: "Diesel", hybrid: "Hybrid", electric: "Electric", other: "Other" },
   title_status: {
-    clean: "Bersih",
-    lien: "Ada hak gadai",
-    missing: "Dokumen hilang",
-    "parts only": "Khusus suku cadang",
-    rebuilt: "Dibangun ulang",
-    salvage: "Rusak berat",
+    clean: "Clean",
+    lien: "Lien",
+    missing: "Missing",
+    "parts only": "Parts Only",
+    rebuilt: "Rebuilt",
+    salvage: "Salvage",
   },
-  transmission: { automatic: "Otomatis", manual: "Manual", other: "Lainnya" },
-  drive: { fwd: "Penggerak roda depan", rwd: "Penggerak roda belakang", "4wd": "Penggerak empat roda" },
+  transmission: { automatic: "Automatic", manual: "Manual", other: "Other" },
+  drive: { fwd: "Front-Wheel Drive", rwd: "Rear-Wheel Drive", "4wd": "Four-Wheel Drive" },
   type: {
     sedan: "Sedan",
     suv: "SUV",
-    truck: "Truk",
-    pickup: "Pikap",
-    coupe: "Kupe",
+    truck: "Truck",
+    pickup: "Pickup",
+    coupe: "Coupe",
     hatchback: "Hatchback",
     van: "Van",
     wagon: "Wagon",
-    convertible: "Atap terbuka",
+    convertible: "Convertible",
     bus: "Bus",
     "mini-van": "Minivan",
-    offroad: "Kendaraan off-road",
-    other: "Lainnya",
+    offroad: "Off-Road",
+    other: "Other",
   },
   paint_color: {
-    white: "Putih",
-    black: "Hitam",
-    silver: "Perak",
-    grey: "Abu-abu",
-    blue: "Biru",
-    red: "Merah",
-    brown: "Cokelat",
-    custom: "Kustom",
-    green: "Hijau",
-    orange: "Jingga",
-    purple: "Ungu",
-    yellow: "Kuning",
+    white: "White",
+    black: "Black",
+    silver: "Silver",
+    grey: "Gray",
+    blue: "Blue",
+    red: "Red",
+    brown: "Brown",
+    custom: "Custom",
+    green: "Green",
+    orange: "Orange",
+    purple: "Purple",
+    yellow: "Yellow",
   },
-  seller_type: { dealer: "Dealer", owner: "Pemilik" },
+  seller_type: { dealer: "Dealer", owner: "Owner" },
 };
 
 function optionLabel(field, value) {
@@ -105,7 +105,7 @@ function optionLabel(field, value) {
   if (translationField === "manufacturer" && manufacturerNames[normalized]) {
     return manufacturerNames[normalized];
   }
-  if (normalized === "unknown") return "Tidak diketahui";
+  if (normalized === "unknown") return "Not Specified";
   return optionTranslations[translationField]?.[normalized]
     ?? normalized.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
@@ -116,11 +116,11 @@ async function request(path, options) {
     response = await fetch(`${API_BASE}${path}`, options);
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new Error("Tidak dapat terhubung ke backend. Pastikan layanan API sedang berjalan.");
+    throw new Error("Unable to connect to the backend. Please make sure the API service is running.");
   }
   const payload = await response.json();
   if (!response.ok) {
-    throw new Error(typeof payload.detail === "string" ? payload.detail : "Permintaan tidak dapat diproses.");
+    throw new Error(typeof payload.detail === "string" ? payload.detail : "The request could not be processed.");
   }
   return payload;
 }
@@ -292,80 +292,80 @@ export default function App() {
   const delta = previousPrice != null && estimate != null ? estimate - previousPrice : null;
   const deal = askingPrice && estimate
     ? Number(askingPrice) <= estimate * 0.9
-      ? { label: "Penawaran menarik", tone: "good", difference: estimate - Number(askingPrice) }
+      ? { label: "Below Market", tone: "good", difference: estimate - Number(askingPrice) }
       : Number(askingPrice) <= estimate * 1.1
-        ? { label: "Harga wajar", tone: "fair", difference: estimate - Number(askingPrice) }
-        : { label: "Di atas estimasi", tone: "bad", difference: estimate - Number(askingPrice) }
+        ? { label: "Fair Market Price", tone: "fair", difference: estimate - Number(askingPrice) }
+        : { label: "Above Market", tone: "bad", difference: estimate - Number(askingPrice) }
     : null;
 
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top"><span className="brand-mark">A</span><span>AutoValuate <b>AI</b></span></a>
-        <div className="topbar-meta"><span className="market-label">PASAR MOBIL BEKAS AMERIKA SERIKAT</span><span className="live-dot" /> ANALISIS BERBASIS DATA</div>
+        <a className="brand" href="#top"><span className="brand-mark">A</span><span>AutoValue</span></a>
+        <div className="topbar-meta"><span className="market-label">UNITED STATES USED-CAR MARKET</span><span className="live-dot" /> DATA-DRIVEN INSIGHTS</div>
       </header>
-      <nav className="tabs" aria-label="Navigasi dasbor">
-        <button className={tab === "simulator" ? "active" : ""} onClick={() => setTab("simulator")}>Simulasi Valuasi</button>
-        <button className={tab === "market" ? "active" : ""} onClick={() => setTab("market")}>Eksplorasi Pasar</button>
+      <nav className="tabs" aria-label="Dashboard navigation">
+        <button className={tab === "simulator" ? "active" : ""} onClick={() => setTab("simulator")}>Vehicle Valuation</button>
+        <button className={tab === "market" ? "active" : ""} onClick={() => setTab("market")}>Market Insights</button>
       </nav>
 
-      {metadataError && <p className="notice error-notice">Tidak dapat memuat metadata: {metadataError}</p>}
-      {!metadata && !metadataError && <p className="notice">Memuat pilihan kendaraan…</p>}
+      {metadataError && <p className="notice error-notice">Unable to load vehicle metadata: {metadataError}</p>}
+      {!metadata && !metadataError && <p className="notice">Loading vehicle options…</p>}
       {metadata && tab === "simulator" && (
         <div className="simulator-layout">
           <aside className="control-panel">
             <div className="panel-title">
-              <div><p className="eyebrow">RUANG KERJA VALUASI</p><h1>Parameter kendaraan</h1></div>
-              <button className="icon-reset" title="Atur ulang ke nilai awal" onClick={resetForm}>↻</button>
+              <div><p className="eyebrow">VALUATION WORKSPACE</p><h1>Vehicle Information</h1></div>
+              <button className="icon-reset" title="Reset form" onClick={resetForm}>↻</button>
             </div>
             <div className="quick-actions">
-              <button onClick={resetForm}>Atur Ulang</button>
-              <button onClick={randomizeForm}>Acak Contoh Kendaraan <span>✦</span></button>
+              <button onClick={resetForm}>Reset Form</button>
+              <button onClick={randomizeForm}>Load Sample Vehicle <span>✦</span></button>
             </div>
             <form className="vehicle-form" onSubmit={(event) => event.preventDefault()}>
-              <InputGroup title="Identitas Kendaraan">
-                <SelectField label="Merek" name="manufacturer" value={form.manufacturer} onChange={updateForm} options={metadata.manufacturers} searchable />
+              <InputGroup title="Vehicle Information">
+                <SelectField label="Make" name="manufacturer" value={form.manufacturer} onChange={updateForm} options={metadata.manufacturers} searchable />
                 <SelectField label="Model" name="model" value={form.model} onChange={updateForm} options={metadata.models_by_manufacturer[form.manufacturer] ?? []} searchable disabled={!form.manufacturer} />
                 <div className="field full-field">
-                  <div className="field-heading"><label htmlFor="year-slider">Tahun produksi</label><input id="year-number" name="year" type="number" min={metadata.numeric_ranges.year.min} max={metadata.numeric_ranges.year.max} value={form.year} onChange={updateForm} /></div>
+                  <div className="field-heading"><label htmlFor="year-slider">Model Year</label><input id="year-number" name="year" type="number" min={metadata.numeric_ranges.year.min} max={metadata.numeric_ranges.year.max} value={form.year} onChange={updateForm} /></div>
                   <input id="year-slider" name="year" type="range" min={metadata.numeric_ranges.year.min} max={metadata.numeric_ranges.year.max} value={form.year} onChange={updateForm} />
                 </div>
-                <SelectField label="Tipe bodi" name="type" value={form.type} onChange={updateForm} options={metadata.categorical_options.type} />
+                <SelectField label="Body Style" name="type" value={form.type} onChange={updateForm} options={metadata.categorical_options.type} />
                 <label className="field full-field">
-                  <span>Judul iklan (opsional, untuk TF-IDF)</span>
+                  <span>Listing Title <small>(optional)</small></span>
                   <input
                     className="text-input"
                     name="title"
                     type="text"
-                    placeholder={`Contoh: ${form.year} ${form.manufacturer} ${form.model}`}
+                    placeholder={`Example: ${form.year} ${form.manufacturer} ${form.model}`}
                     value={form.title}
                     onChange={updateForm}
                   />
                 </label>
               </InputGroup>
-              <InputGroup title="Spesifikasi & Pemakaian">
+              <InputGroup title="Vehicle Specifications & Usage">
                 <div className="field full-field">
-                  <div className="field-heading"><label htmlFor="odometer-slider">Jarak tempuh (odometer)</label><div className="number-with-unit"><input id="odometer-number" name="odometer" type="number" min="0" max="300000" step="1000" value={form.odometer} onChange={updateForm} /><span>mil</span></div></div>
+                  <div className="field-heading"><label htmlFor="odometer-slider">Mileage</label><div className="number-with-unit"><input id="odometer-number" name="odometer" type="number" min="0" max="300000" step="1000" value={form.odometer} onChange={updateForm} /><span>miles</span></div></div>
                   <input id="odometer-slider" name="odometer" type="range" min="0" max="300000" step="1000" value={form.odometer} onChange={updateForm} />
-                  <div className="range-labels"><span>0 mil</span><span>300.000 mil</span></div>
+                  <div className="range-labels"><span>0 miles</span><span>300,000 miles</span></div>
                 </div>
-                <SelectField label="Transmisi" name="transmission" value={form.transmission} onChange={updateForm} options={metadata.categorical_options.transmission} />
-                <SelectField label="Bahan bakar" name="fuel" value={form.fuel} onChange={updateForm} options={metadata.categorical_options.fuel} />
-                <SelectField label="Sistem penggerak" name="drive" value={form.drive} onChange={updateForm} options={metadata.categorical_options.drive} />
-                <SelectField label="Jumlah silinder" name="cylinders" value={form.cylinders} onChange={updateForm} options={metadata.categorical_options.cylinders} />
+                <SelectField label="Transmission" name="transmission" value={form.transmission} onChange={updateForm} options={metadata.categorical_options.transmission} />
+                <SelectField label="Fuel Type" name="fuel" value={form.fuel} onChange={updateForm} options={metadata.categorical_options.fuel} />
+                <SelectField label="Drivetrain" name="drive" value={form.drive} onChange={updateForm} options={metadata.categorical_options.drive} />
+                <SelectField label="Engine Cylinders" name="cylinders" value={form.cylinders} onChange={updateForm} options={metadata.categorical_options.cylinders} />
               </InputGroup>
-              <InputGroup title="Kondisi & Riwayat">
-                <SelectField label="Kondisi" name="condition" value={form.condition} onChange={updateForm} options={metadata.categorical_options.condition} />
-                <SelectField label="Status dokumen kepemilikan" name="title_status" value={form.title_status} onChange={updateForm} options={metadata.categorical_options.title_status} />
-                <SelectField label="Warna eksterior" name="paint_color" value={form.paint_color} onChange={updateForm} options={metadata.categorical_options.paint_color} />
-                <SelectField label="Jenis penjual" name="seller_type" value={form.seller_type} onChange={updateForm} options={metadata.categorical_options.seller_type} />
+              <InputGroup title="Condition & History">
+                <SelectField label="Vehicle Condition" name="condition" value={form.condition} onChange={updateForm} options={metadata.categorical_options.condition} />
+                <SelectField label="Title Status" name="title_status" value={form.title_status} onChange={updateForm} options={metadata.categorical_options.title_status} />
+                <SelectField label="Exterior Color" name="paint_color" value={form.paint_color} onChange={updateForm} options={metadata.categorical_options.paint_color} />
+                <SelectField label="Seller Type" name="seller_type" value={form.seller_type} onChange={updateForm} options={metadata.categorical_options.seller_type} />
               </InputGroup>
               <details className="advanced-parameters">
-                <summary>Parameter Iklan Lanjutan <span>+</span></summary>
-                <label className="field"><span>Jumlah foto</span><input className="text-input" name="image_count" type="number" min="0" value={form.image_count} onChange={updateForm} /></label>
-                <ToggleField label="Tersedia layanan antar" name="delivery_available" checked={form.delivery_available === 1} onChange={updateForm} />
-                <ToggleField label="Odometer rusak" name="odometer_broken" checked={form.odometer_broken === 1} onChange={updateForm} />
-                <ToggleField label="Odometer berputar ulang" name="odometer_rolled_over" checked={form.odometer_rolled_over === 1} onChange={updateForm} />
+                <summary>Advanced Listing Details <span>+</span></summary>
+                <label className="field"><span>Image Count</span><input className="text-input" name="image_count" type="number" min="0" value={form.image_count} onChange={updateForm} /></label>
+                <ToggleField label="Delivery Available" name="delivery_available" checked={form.delivery_available === 1} onChange={updateForm} />
+                <ToggleField label="Odometer Broken" name="odometer_broken" checked={form.odometer_broken === 1} onChange={updateForm} />
+                <ToggleField label="Odometer Rolled Over" name="odometer_rolled_over" checked={form.odometer_rolled_over === 1} onChange={updateForm} />
               </details>
             </form>
           </aside>
@@ -376,16 +376,16 @@ export default function App() {
               <div className="valuation-card">
                 <div className="valuation-header">
                   <div>
-                    <p className="eyebrow">REGRESI · ESTIMASI HARGA WAJAR</p>
-                    <div className="price-line"><strong className="tabular-nums">{money(estimate)}</strong>{loadingSimulation && <span className="loading-indicator">Memperbarui…</span>}</div>
+                    <p className="eyebrow">ESTIMATED MARKET VALUE</p>
+                    <div className="price-line"><strong className="tabular-nums">{money(estimate)}</strong>{loadingSimulation && <span className="loading-indicator">Updating…</span>}</div>
                   </div>
-                  {delta != null && <span className={`delta-badge ${delta < 0 ? "negative" : "positive"}`}>{delta < 0 ? "↓" : "↑"} {money(Math.abs(delta))} dibanding estimasi sebelumnya</span>}
+                  {delta != null && <span className={`delta-badge ${delta < 0 ? "negative" : "positive"}`}>{delta < 0 ? "↓" : "↑"} {money(Math.abs(delta))} from previous estimate</span>}
                 </div>
                 <div className="valuation-footer">
-                  <div className="confidence"><span title="Rentang ini dihitung sebagai estimasi ± galat absolut rata-rata pada data uji, bukan interval kepercayaan statistik.">Rentang estimasi harga (acuan galat uji)</span><b className="tabular-nums">{simulation ? `${money(simulation.valuation.confidence_range.min)} — ${money(simulation.valuation.confidence_range.max)}` : "—"}</b></div>
+                  <div className="confidence"><span title="Estimated range based on test-data mean absolute error, not a statistical confidence interval.">Estimated Price Range</span><b className="tabular-nums">{simulation ? `${money(simulation.valuation.confidence_range.min)} — ${money(simulation.valuation.confidence_range.max)}` : "—"}</b></div>
                   <div className="location-basis"><span className="location-icon">⌖</span><span>{simulation?.valuation.location_basis === "matched_listings"
-                    ? `Dihitung berdasarkan ${number(simulation.valuation.comparable_count)} kendaraan pembanding di AS`
-                    : "Dihitung berdasarkan acuan nasional AS"}</span></div>
+                    ? `Based on ${number(simulation.valuation.comparable_count)} comparable listings in the U.S.`
+                    : "Based on a U.S. national baseline"}</span></div>
                 </div>
                 {simulation?.valuation?.model_name && (
                   <div className="model-meta-strip">
@@ -399,31 +399,31 @@ export default function App() {
             </div>
 
             <div className="deal-card">
-              <div><p className="eyebrow">EVALUASI HARGA PENAWARAN</p><h2>Bandingkan dengan harga penawaran</h2></div>
-              <label className="asking-input"><span>$</span><input aria-label="Harga penawaran" type="number" min="0" placeholder="Masukkan harga penawaran" value={askingPrice} onChange={(event) => setAskingPrice(event.target.value)} /></label>
-              {deal && <span className={`deal-result ${deal.tone}`}><b>{deal.label}</b><small>{money(Math.abs(deal.difference))} {deal.difference >= 0 ? "di bawah" : "di atas"} estimasi</small></span>}
+              <div><p className="eyebrow">ASKING PRICE ANALYSIS</p><h2>Compare asking price against estimated market value</h2></div>
+              <label className="asking-input"><span>$</span><input aria-label="Asking price" type="number" min="0" placeholder="Enter asking price" value={askingPrice} onChange={(event) => setAskingPrice(event.target.value)} /></label>
+              {deal && <span className={`deal-result ${deal.tone}`}><b>{deal.label}</b><small>{money(Math.abs(deal.difference))} {deal.difference >= 0 ? "below" : "above"} estimate</small></span>}
             </div>
 
             <div className="chart-grid">
-              <ChartCard title="Proyeksi depresiasi berdasarkan usia" subtitle="Estimasi harga menurut usia kendaraan">
+              <ChartCard title="Vehicle Depreciation Trend" subtitle="Estimated value over vehicle age">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={simulation?.simulation_curves.age_depreciation ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                     <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
-                    <XAxis dataKey="age" interval={1} tickLine={false} axisLine={false} />
-                    <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
-                    <Tooltip formatter={(value) => [money(value), "Estimasi harga"]} labelFormatter={(value) => `Usia kendaraan: ${value} tahun`} />
+                    <XAxis dataKey="age" interval={1} tickLine={false} axisLine={false} label={{ value: "Vehicle Age (years)", position: "insideBottom", offset: -2 }} />
+                    <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} width={52} />
+                    <Tooltip formatter={(value) => [money(value), "Estimated Value"]} labelFormatter={(value) => `Vehicle Age: ${value} years`} />
                     <Line type="monotone" dataKey="predicted_price" stroke="var(--color-primary)" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
                     {simulation && <ReferenceDot x={metadata.reference_year - form.year} y={simulation.valuation.estimated_price} r={5} fill="var(--color-primary)" stroke="var(--color-surface)" />}
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
-              <ChartCard title="Sensitivitas terhadap jarak tempuh" subtitle="Estimasi harga menurut jarak tempuh (mil)">
+              <ChartCard title="Mileage Impact Analysis" subtitle="Estimated value by mileage">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={simulation?.simulation_curves.odometer_sensitivity ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                     <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
-                    <XAxis dataKey="odometer" tickFormatter={(value) => number(value)} tickLine={false} axisLine={false} />
-                    <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
-                    <Tooltip formatter={(value) => [money(value), "Estimasi harga"]} labelFormatter={(value) => `Jarak tempuh: ${number(value)} mil`} />
+                    <XAxis dataKey="odometer" tickFormatter={(value) => number(value)} tickLine={false} axisLine={false} label={{ value: "Mileage (miles)", position: "insideBottom", offset: -2 }} />
+                    <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} width={52} />
+                    <Tooltip formatter={(value) => [money(value), "Estimated Value"]} labelFormatter={(value) => `Mileage: ${number(value)} miles`} />
                     <Line type="monotone" dataKey="predicted_price" stroke="var(--color-chart-secondary)" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
                     {simulation && <ReferenceDot x={form.odometer} y={estimate} r={5} fill="var(--color-chart-secondary)" stroke="var(--color-surface)" />}
                   </LineChart>
@@ -437,68 +437,76 @@ export default function App() {
 
       {metadata && tab === "market" && (
         <section className="market-page">
-          <div className="market-heading"><div><p className="eyebrow">ANALISIS DATA PASAR HISTORIS</p><h1>Jelajahi Pasar Mobil Bekas</h1></div><span className="dataset-badge">IKLAN KENDARAAN AMERIKA SERIKAT · {number(market?.kpis.total_clean_listings)} status dokumen bersih</span></div>
+          <div className="market-heading"><div><p className="eyebrow">HISTORICAL MARKET ANALYSIS</p><h1>Used Car Market Overview</h1></div><div className="market-heading-actions"><span className="dataset-badge">UNITED STATES LISTINGS · {number(market?.kpis.total_clean_listings)} CLEAN-TITLE RECORDS</span><button className="reset-market" onClick={() => setMarketFilters({ manufacturer: "", state: "", min_year: 1990, max_year: metadata.numeric_ranges.year.max, body_type: "" })}>Reset Filters</button></div></div>
           <div className="market-filters">
-            <SelectField label="Merek" name="manufacturer" value={marketFilters.manufacturer} onChange={(event) => setMarketFilters((current) => ({ ...current, manufacturer: event.target.value }))} options={metadata.manufacturers} includeAll />
-            <SelectField label="Tipe bodi" name="body_type" value={marketFilters.body_type} onChange={(event) => setMarketFilters((current) => ({ ...current, body_type: event.target.value }))} options={metadata.categorical_options.type} includeAll />
-            <SelectField label="Negara bagian" name="state" value={marketFilters.state} onChange={(event) => setMarketFilters((current) => ({ ...current, state: event.target.value }))} options={metadata.states} includeAll />
-            <div className="field year-range"><span>Rentang tahun produksi</span><div><input aria-label="Tahun minimum" type="number" min="1990" max="2026" value={marketFilters.min_year} onChange={(event) => setMarketFilters((current) => ({ ...current, min_year: event.target.value }))} /><span>s.d.</span><input aria-label="Tahun maksimum" type="number" min="1990" max="2026" value={marketFilters.max_year} onChange={(event) => setMarketFilters((current) => ({ ...current, max_year: event.target.value }))} /></div></div>
+            <SelectField label="Make" name="manufacturer" value={marketFilters.manufacturer} onChange={(event) => setMarketFilters((current) => ({ ...current, manufacturer: event.target.value }))} options={metadata.manufacturers} includeAll />
+            <SelectField label="Body Style" name="body_type" value={marketFilters.body_type} onChange={(event) => setMarketFilters((current) => ({ ...current, body_type: event.target.value }))} options={metadata.categorical_options.type} includeAll />
+            <SelectField label="State" name="state" value={marketFilters.state} onChange={(event) => setMarketFilters((current) => ({ ...current, state: event.target.value }))} options={metadata.states} includeAll />
+            <div className="field year-range"><span>Model Year Range</span><div><input aria-label="Minimum model year" type="number" min="1990" max="2026" value={marketFilters.min_year} onChange={(event) => setMarketFilters((current) => ({ ...current, min_year: event.target.value }))} /><span>to</span><input aria-label="Maximum model year" type="number" min="1990" max="2026" value={marketFilters.max_year} onChange={(event) => setMarketFilters((current) => ({ ...current, max_year: event.target.value }))} /></div></div>
           </div>
           {marketError && <div className="notice error-notice">{marketError}</div>}
-          {loadingMarket && <p className="market-loading">Memperbarui data pasar…</p>}
+          {loadingMarket && <p className="market-loading">Updating market data…</p>}
           <div className="kpi-grid">
-            <MetricCard label="Jumlah kendaraan berdokumen bersih" value={number(market?.kpis.total_clean_listings)} detail="sesuai filter saat ini" />
-            <MetricCard label="Median harga pasar" value={money(market?.kpis.median_market_price)} detail="dari kendaraan terfilter" />
-            <MetricCard label="Rata-rata jarak tempuh" value={market?.kpis.average_odometer == null ? "—" : `${number(market.kpis.average_odometer)} mil`} detail="jarak tempuh kendaraan" />
-            <MetricCard label="Rata-rata usia kendaraan" value={market?.kpis.average_vehicle_age == null ? "—" : `${market.kpis.average_vehicle_age} tahun`} detail="berdasarkan tahun produksi" />
+            <MetricCard label="Clean-Title Listings" value={number(market?.kpis.total_clean_listings)} detail="Matching the active filters" />
+            <MetricCard label="Median Listing Price" value={money(market?.kpis.median_market_price)} detail="From filtered listings" />
+            <MetricCard label="Average Mileage" value={market?.kpis.average_odometer == null ? "—" : `${number(market.kpis.average_odometer)} miles`} detail="Across filtered listings" />
+            <MetricCard label="Average Vehicle Age" value={market?.kpis.average_vehicle_age == null ? "—" : `${market.kpis.average_vehicle_age} years`} detail="Based on model year" />
           </div>
           <div className="market-chart-grid">
-            <ChartCard title="Peta harga menurut wilayah" subtitle="Median harga iklan per negara bagian">
+            <ChartCard title="Geographic Price Distribution" subtitle="Median listing price by State">
               {market?.state_summary?.length > 0
                 ? <StatePriceMap states={market.state_summary} />
                 : <EmptyChart loading={loadingMarket} />}
             </ChartCard>
-            <ChartCard title="Distribusi harga menurut kondisi" subtitle="Median harga dan jumlah iklan">
-              <ResponsiveContainer width="100%" height="100%">
+            <ChartCard title="Pricing by Vehicle Condition" subtitle="Median listing price and listing volume">
+              {market?.condition_distribution?.length > 0
+                ? <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={market?.condition_distribution ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                   <XAxis dataKey="name" tickFormatter={(value) => optionLabel("condition", value)} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="price" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
-                  <YAxis yAxisId="listings" orientation="right" hide />
-                  <Tooltip formatter={(value, name) => [name === "median_price" ? money(value) : number(value), name === "median_price" ? "Median harga" : "Jumlah iklan"]} />
+                  <YAxis yAxisId="price" tickFormatter={(value) => `$${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} width={52} />
+                  <YAxis yAxisId="listings" orientation="right" tickLine={false} axisLine={false} width={40} />
+                  <Tooltip formatter={(value, name) => [name === "median_price" ? money(value) : number(value), name === "median_price" ? "Median Listing Price" : "Listing Volume"]} />
                   <Bar yAxisId="price" dataKey="median_price" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
                   <Line yAxisId="listings" dataKey="listings" stroke="var(--color-chart-positive)" strokeWidth={2} dot={{ r: 3 }} />
                 </ComposedChart>
-              </ResponsiveContainer>
+                </ResponsiveContainer>
+                : <EmptyChart loading={loadingMarket} />}
             </ChartCard>
-            <ChartCard title="Harga menurut tipe bodi" subtitle="Median harga pasar untuk setiap segmen">
-              <ResponsiveContainer width="100%" height="100%">
+            <ChartCard title="Pricing by Body Style" subtitle="Median listing price for each body style">
+              {market?.body_type_distribution?.length > 0
+                ? <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={market?.body_type_distribution ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 4, left: 12 }}>
                   <CartesianGrid stroke="var(--color-chart-grid)" horizontal={false} />
-                  <XAxis type="number" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} />
+                  <XAxis type="number" tickFormatter={(value) => `$${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="name" tickFormatter={(value) => optionLabel("type", value)} tickLine={false} axisLine={false} width={76} />
-                  <Tooltip formatter={(value) => [money(value), "Median harga"]} />
+                  <Tooltip formatter={(value, name, props) => [money(value), "Median Listing Price"]} />
                   <Bar dataKey="median_price" fill="var(--color-chart-secondary)" radius={[0, 4, 4, 0]} />
                 </BarChart>
-              </ResponsiveContainer>
+                </ResponsiveContainer>
+                : <EmptyChart loading={loadingMarket} />}
             </ChartCard>
-            <ChartCard title="10 Merek Teratas" subtitle="Jumlah iklan dan rata-rata harga">
-              <ResponsiveContainer width="100%" height="100%">
+            <ChartCard title="Top 10 Vehicle Makes" subtitle="Listing count and average listing price">
+              {market?.top_manufacturers?.length > 0
+                ? <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={market?.top_manufacturers ?? []} margin={{ top: 8, right: 10, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                   <XAxis dataKey="manufacturer" tickFormatter={(value) => optionLabel("manufacturer", value)} tickLine={false} axisLine={false} interval={0} angle={-20} textAnchor="end" height={45} />
-                  <YAxis yAxisId="volume" tickFormatter={(value) => `${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={48} />
-                  <YAxis yAxisId="price" orientation="right" tickFormatter={(value) => `$${Math.round(value / 1000)} rb`} tickLine={false} axisLine={false} width={52} />
-                  <Tooltip formatter={(value, name) => [name === "average_price" ? money(value) : number(value), name === "average_price" ? "Rata-rata harga" : "Jumlah iklan"]} />
+                  <YAxis yAxisId="volume" tickFormatter={(value) => `${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} width={48} />
+                  <YAxis yAxisId="price" orientation="right" tickFormatter={(value) => `$${Math.round(value / 1000)}K`} tickLine={false} axisLine={false} width={52} />
+                  <Tooltip formatter={(value, name) => [name === "average_price" ? money(value) : number(value), name === "average_price" ? "Average Listing Price" : "Listing Count"]} />
                   <Bar yAxisId="volume" dataKey="listings" fill="var(--color-chart-neutral)" radius={[4, 4, 0, 0]} />
                   <Line yAxisId="price" dataKey="average_price" stroke="var(--color-primary)" strokeWidth={3} dot={{ r: 3 }} />
                 </ComposedChart>
-              </ResponsiveContainer>
+                </ResponsiveContainer>
+                : <EmptyChart loading={loadingMarket} />}
             </ChartCard>
           </div>
         </section>
       )}
-      <footer className="footer"><span>AutoValuate AI</span><span>Data pasar disajikan untuk analisis; hasil estimasi bukan jaminan harga transaksi.</span></footer>
+      <footer className="footer"><span>AutoValue</span><span>{tab === "market"
+        ? "Market data is provided for analytical purposes only. Listing prices may differ from actual transaction prices."
+        : "Market data is provided for analytical purposes only. Vehicle valuations are estimates and do not guarantee actual transaction prices."}</span></footer>
     </main>
   );
 }
@@ -514,7 +522,7 @@ function SelectField({ label, options, searchable = false, includeAll = false, .
       <span>{label}</span>
       {searchable
         ? <input className="text-input" list={`${props.name}-options`} {...props} />
-        : <select className="text-input" {...props}>{includeAll && <option value="">Semua</option>}{sortedOptions.map((option) => <option key={option} value={option}>{props.name === "state" ? String(option).toUpperCase() : optionLabel(props.name, option)}</option>)}</select>}
+        : <select className="text-input" {...props}>{includeAll && <option value="">All</option>}{sortedOptions.map((option) => <option key={option} value={option}>{props.name === "state" ? String(option).toUpperCase() : optionLabel(props.name, option)}</option>)}</select>}
       {searchable && <datalist id={`${props.name}-options`}>{sortedOptions.map((option) => <option key={option} value={option} />)}</datalist>}
     </label>
   );
@@ -533,20 +541,20 @@ function MetricCard({ label, value, detail }) {
 }
 
 function EmptyChart({ loading }) {
-  return <div className="empty-chart">{loading ? "Memuat data pasar…" : "Tidak ada kendaraan yang sesuai dengan filter ini."}</div>;
+  return <div className="empty-chart">{loading ? "Loading market data…" : "No listings match the active filters."}</div>;
 }
 
 function ComparableSection({ recommendations }) {
   const points = recommendations.listings.filter((listing) => Number.isFinite(listing.lat) && Number.isFinite(listing.long));
   return <section className="comparables">
-    <div className="section-heading"><div><p className="eyebrow">REKOMENDASI KENDARAAN PEMBANDING</p><h2>Kendaraan Pembanding</h2></div><span>{number(recommendations.total_matches)} data pembanding</span></div>
+    <div className="section-heading"><div><p className="eyebrow">MARKET COMPARABLES</p><h2>Comparable Listings</h2></div><span>{number(recommendations.total_matches)} comparable listings</span></div>
     <div className="comparables-grid">
       <div className="listing-map"><MapContainer center={[39.8283, -98.5795]} zoom={3} scrollWheelZoom={false} zoomControl={false}>
-        <ZoomControl zoomInText="+" zoomOutText="−" zoomInTitle="Perbesar peta" zoomOutTitle="Perkecil peta" />
+        <ZoomControl zoomInText="+" zoomOutText="−" zoomInTitle="Zoom in" zoomOutTitle="Zoom out" />
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {points.map((listing, index) => <CircleMarker key={`${listing.state}-${listing.year}-${index}`} center={[listing.lat, listing.long]} radius={7} pathOptions={{ color: "#e52d27", fillColor: "#8e0e00", fillOpacity: 0.8 }}><Popup>{stateName(listing.state)} · {listing.year}<br />{number(listing.odometer)} mil · {optionLabel("condition", listing.condition)}<br />Harga iklan {money(listing.actual_price)} · Estimasi {money(listing.predicted_price)}</Popup></CircleMarker>)}
+        {points.map((listing, index) => <CircleMarker key={`${listing.state}-${listing.year}-${index}`} center={[listing.lat, listing.long]} radius={7} pathOptions={{ color: "#e52d27", fillColor: "#8e0e00", fillOpacity: 0.8 }}><Popup>{stateName(listing.state)} · {listing.year}<br />{number(listing.odometer)} miles · {optionLabel("condition", listing.condition)}<br />Asking Price {money(listing.actual_price)} · Estimated Value {money(listing.predicted_price)}</Popup></CircleMarker>)}
       </MapContainer></div>
-      <div className="table-wrap"><table><thead><tr><th>Negara bagian</th><th>Tahun</th><th>Jarak tempuh</th><th>Harga iklan</th><th>Estimasi model</th><th>Selisih</th></tr></thead><tbody>
+      <div className="table-wrap"><table><thead><tr><th>State</th><th>Model Year</th><th>Mileage</th><th>Asking Price</th><th>Estimated Value</th><th>Price Difference</th></tr></thead><tbody>
         {recommendations.listings.slice(0, 10).map((listing, index) => <tr key={`${listing.state}-${listing.year}-${index}`}><td>{stateName(listing.state)}</td><td>{listing.year}</td><td>{number(listing.odometer)}</td><td>{money(listing.actual_price)}</td><td>{money(listing.predicted_price)}</td><td className={listing.actual_price - listing.predicted_price > 0 ? "price-up" : "price-down"}>{money(listing.actual_price - listing.predicted_price)}</td></tr>)}
       </tbody></table></div>
     </div>
@@ -567,18 +575,18 @@ function StatePriceMap({ states }) {
   };
   return <div className="state-map">
     <MapContainer center={[39.8283, -98.5795]} zoom={3} scrollWheelZoom={false} zoomControl={false}>
-      <ZoomControl zoomInText="+" zoomOutText="−" zoomInTitle="Perbesar peta" zoomOutTitle="Perkecil peta" />
+      <ZoomControl zoomInText="+" zoomOutText="−" zoomInTitle="Zoom in" zoomOutTitle="Zoom out" />
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      {validStates.map((item) => <CircleMarker key={item.state} center={[item.lat, item.long]} radius={Math.min(16, 5 + Math.sqrt(item.listings / 2500))} pathOptions={{ color: colorFor(item.median_price), fillColor: colorFor(item.median_price), fillOpacity: 0.8, weight: 1.5 }}><Popup>{stateName(item.state)}<br />Median harga {money(item.median_price)}<br />{number(item.listings)} iklan</Popup></CircleMarker>)}
+      {validStates.map((item) => <CircleMarker key={item.state} center={[item.lat, item.long]} radius={Math.min(16, 5 + Math.sqrt(item.listings / 2500))} pathOptions={{ color: colorFor(item.median_price), fillColor: colorFor(item.median_price), fillOpacity: 0.8, weight: 1.5 }}><Popup>{stateName(item.state)}<br />Median Listing Price {money(item.median_price)}<br />{number(item.listings)} listings</Popup></CircleMarker>)}
     </MapContainer>
-    <div className="map-legend"><span>Median lebih rendah</span><i /><span>Median lebih tinggi</span></div>
+    <div className="map-legend"><span>Lower median</span><i /><span>Higher median</span></div>
   </div>;
 }
 
 const tierMeta = {
-  murah: { label: "Murah", tone: "cheap", range: (q1) => `≤ ${money(q1 ?? 7500)}` },
-  menengah: { label: "Menengah", tone: "mid", range: (q1, q2) => `${money(q1 ?? 7500)} – ${money(q2 ?? 16233)}` },
-  mahal: { label: "Mahal", tone: "expensive", range: (_q1, q2) => `> ${money(q2 ?? 16233)}` },
+  murah: { label: "Budget", tone: "cheap", range: (q1) => `≤ ${money(q1 ?? 7500)}` },
+  menengah: { label: "Mid-Range", tone: "mid", range: (q1, q2) => `${money(q1 ?? 7500)} – ${money(q2 ?? 16233)}` },
+  mahal: { label: "Premium", tone: "expensive", range: (_q1, q2) => `> ${money(q2 ?? 16233)}` },
 };
 
 function ClassificationCard({ classification, loading }) {
@@ -593,7 +601,7 @@ function ClassificationCard({ classification, loading }) {
     <div className="classification-card">
       <div className="valuation-header">
         <div>
-          <p className="eyebrow">KLASIFIKASI · KATEGORI HARGA</p>
+          <p className="eyebrow">MARKET PRICE SEGMENT</p>
           <div className="tier-line">
             {meta ? (
               <span className={`tier-badge ${meta.tone}`}>{meta.label}</span>
@@ -601,7 +609,7 @@ function ClassificationCard({ classification, loading }) {
               <span className="tier-empty">—</span>
             )}
             {meta && <span className="tier-range">{meta.range(q1, q2)}</span>}
-            {loading && <span className="loading-indicator">Memperbarui…</span>}
+            {loading && <span className="loading-indicator">Updating…</span>}
           </div>
         </div>
       </div>
@@ -629,7 +637,7 @@ function ClassificationCard({ classification, loading }) {
         <div className="model-meta-strip">
           <span>Model: <b>{classification.model_name}</b></span>
           {classification.accuracy_test != null && (
-            <span>Akurasi uji: <b>{(classification.accuracy_test * 100).toFixed(1)}%</b></span>
+            <span>Classification Accuracy: <b>{(classification.accuracy_test * 100).toFixed(1)}%</b></span>
           )}
         </div>
       )}

@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from app import processor
 
-router = APIRouter(prefix="/api", tags=["regresi-harga-mobil"])
+router = APIRouter(prefix="/api", tags=["vehicle-valuation"])
 
 
 class PredictionRequest(BaseModel):

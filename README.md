@@ -1,8 +1,7 @@
-# AutoValuate AI
+# AutoValue
 
-AutoValuate AI adalah dashboard untuk memperkirakan harga kendaraan bekas dan
-menjelajahi statistik pasar kendaraan di Amerika Serikat. Aplikasi terdiri dari
-frontend React/Vite dan backend FastAPI.
+AutoValue is a used-vehicle valuation and automotive market intelligence dashboard
+for the United States. It includes a React/Vite frontend and a FastAPI backend.
 
 ## Fitur
 
