@@ -73,6 +73,29 @@ folder `backend`:
 python scripts/train_model.py
 ```
 
+## Deployment
+
+Frontend dan backend dideploy sebagai dua proyek Vercel terpisah dari
+repositori yang sama.
+
+### Backend
+
+- Root Directory: `backend`
+- Framework Preset: FastAPI
+- Environment variables:
+  - `FRONTEND_ORIGINS`: URL frontend, contoh `https://autovalue-steel.vercel.app`
+    (pisahkan dengan koma jika lebih dari satu)
+  - `VERCEL_SUPPORT_LARGE_FUNCTIONS`: `1`
+
+Cek status API di `https://<domain-backend>/api/health`.
+
+### Frontend
+
+- Root Directory: `frontend`
+- Environment variable `VITE_API_BASE_URL`: `https://<domain-backend>/api`
+
+Setelah mengubah environment variable, lakukan redeploy.
+
 ## Endpoint utama
 
 | Metode | Endpoint | Keterangan |
