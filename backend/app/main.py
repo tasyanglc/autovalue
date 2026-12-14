@@ -6,7 +6,11 @@ from app.routes import router
 
 app = FastAPI(title="AutoValue API", description="Used-car valuation and market intelligence API.")
 
-origins = ["http://localhost:3000", "http://localhost:5173"]
+origins = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://autovalue-steel.vercel.app",
+]
 origins += [
     o.strip().rstrip("/")
     for o in os.environ.get("FRONTEND_ORIGINS", "").split(",")
