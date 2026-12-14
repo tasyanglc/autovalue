@@ -95,7 +95,8 @@ def _load_classification_bundle() -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def _load_listings() -> pd.DataFrame:
     if LISTINGS_CACHE_PATH.exists():
-        return pd.read_pickle(LISTINGS_CACHE_PATH)
+        df = pd.read_pickle(LISTINGS_CACHE_PATH).drop(columns=["VIN"], errors="ignore")
+        return df.astype({column: "category" for column in CATEGORICAL_COLUMNS})
 
     data_path = _resolve_data_path()
     df = pd.read_csv(data_path, usecols=DATA_COLUMNS, low_memory=False)
